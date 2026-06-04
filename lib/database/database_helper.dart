@@ -1,9 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import 'package:tubes_junkslab/models/waste_item.dart';
-import 'package:tubes_junkslab/models/pickup_location.dart';
-import 'package:tubes_junkslab/models/pickup_status.dart';
-
 class DatabaseHelper {
   static final DatabaseHelper _instance = DatabaseHelper._internal();
   static Database? _database;
@@ -60,37 +57,6 @@ class DatabaseHelper {
         image_path TEXT,
         created_at TEXT NOT NULL,
         is_listed INTEGER NOT NULL DEFAULT 0
-      )
-    ''');
-
-    // Tabel untuk lokasi penjemputan
-    await db.execute('''
-      CREATE TABLE pickup_locations (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        address TEXT NOT NULL,
-        latitude REAL NOT NULL,
-        longitude REAL NOT NULL,
-        phone_number TEXT NOT NULL,
-        operational_start TEXT NOT NULL,
-        operational_end TEXT NOT NULL,
-        is_active INTEGER NOT NULL DEFAULT 1
-      )
-    ''');
-
-    // Tabel untuk status penjemputan
-    await db.execute('''
-      CREATE TABLE pickup_status (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        waste_item_id INTEGER NOT NULL,
-        status TEXT NOT NULL,
-        claimed_by TEXT,
-        created_at TEXT NOT NULL,
-        updated_at TEXT,
-        tracking_url TEXT,
-        driver_name TEXT,
-        driver_phone TEXT,
-        FOREIGN KEY (waste_item_id) REFERENCES waste_items(id)
       )
     ''');
 
@@ -197,84 +163,6 @@ Future<Map<String, dynamic>?> checkUserLogin(String identity, String password, S
   Future<int> deleteWasteItem(int id) async {
     final db = await database;
     return await db.delete('waste_items', where: 'id = ?', whereArgs: [id]);
-  }
-
-  // ========== PICKUP LOCATION OPERATIONS ==========
-
-  Future<int> insertPickupLocation(PickupLocation location) async {
-    final db = await database;
-    return await db.insert('pickup_locations', location.toMap());
-  }
-
-  Future<List<PickupLocation>> getAllPickupLocations() async {
-    final db = await database;
-    final List<Map<String, dynamic>> maps = await db.query('pickup_locations');
-    return List.generate(maps.length, (i) => PickupLocation.fromMap(maps[i]));
-  }
-
-  Future<List<PickupLocation>> getActivePickupLocations() async {
-    final db = await database;
-    final List<Map<String, dynamic>> maps = 
-        await db.query('pickup_locations', where: 'is_active = ?', whereArgs: [1]);
-    return List.generate(maps.length, (i) => PickupLocation.fromMap(maps[i]));
-  }
-
-  Future<PickupLocation?> getPickupLocationById(int id) async {
-    final db = await database;
-    final List<Map<String, dynamic>> maps = 
-        await db.query('pickup_locations', where: 'id = ?', whereArgs: [id]);
-    if (maps.isNotEmpty) {
-      return PickupLocation.fromMap(maps.first);
-    }
-    return null;
-  }
-
-  Future<int> updatePickupLocation(PickupLocation location) async {
-    final db = await database;
-    return await db.update('pickup_locations', location.toMap(), 
-        where: 'id = ?', whereArgs: [location.id]);
-  }
-
-  Future<int> deletePickupLocation(int id) async {
-    final db = await database;
-    return await db.delete('pickup_locations', where: 'id = ?', whereArgs: [id]);
-  }
-
-  // ========== PICKUP STATUS OPERATIONS ==========
-
-  Future<int> insertPickupStatus(PickupStatus status) async {
-    final db = await database;
-    return await db.insert('pickup_status', status.toMap());
-  }
-
-  Future<List<PickupStatus>> getPickupStatusByWasteItemId(int wasteItemId) async {
-    final db = await database;
-    final List<Map<String, dynamic>> maps = 
-        await db.query('pickup_status', 
-            where: 'waste_item_id = ?', 
-            whereArgs: [wasteItemId],
-            orderBy: 'created_at DESC');
-    return List.generate(maps.length, (i) => PickupStatus.fromMap(maps[i]));
-  }
-
-  Future<PickupStatus?> getLatestPickupStatus(int wasteItemId) async {
-    final db = await database;
-    final List<Map<String, dynamic>> maps = 
-        await db.query('pickup_status', 
-            where: 'waste_item_id = ?', 
-            whereArgs: [wasteItemId],
-            orderBy: 'created_at DESC',
-            limit: 1);
-    if (maps.isNotEmpty) {
-      return PickupStatus.fromMap(maps.first);
-    }
-    return null;
-  }
-
-  Future<int> updatePickupStatus(PickupStatus status) async {
-    final db = await database;
-    return await db.update('pickup_status', status.toMap(), 
-        where: 'id = ?', whereArgs: [status.id]);
   }
 
   Future<void> closeDatabase() async {

@@ -5,10 +5,8 @@ class PreferencesHelper {
   static const String _userNameKey = 'user_name';
   static const String _userEmailKey = 'user_email';
   static const String _userPhoneKey = 'user_phone';
+  static const String _userAddressKey = 'user_address';
   static const String _selectedPickupLocationIdKey = 'selected_pickup_location_id';
-  static const String _defaultPickupTimeStartKey = 'default_pickup_time_start';
-  static const String _defaultPickupTimeEndKey = 'default_pickup_time_end';
-  static const String _notificationsEnabledKey = 'notifications_enabled';
   static const String _lastLoginKey = 'last_login';
 
   late SharedPreferences _preferences;
@@ -17,21 +15,13 @@ class PreferencesHelper {
     _preferences = await SharedPreferences.getInstance();
   }
 
-  // User Information
+  // Sesi Log In/Out Utama (Tetap Statis)
   Future<bool> setUserId(String userId) async {
     return await _preferences.setString(_userIdKey, userId);
   }
 
   String? getUserId() {
     return _preferences.getString(_userIdKey);
-  }
-
-  Future<bool> setUserName(String name) async {
-    return await _preferences.setString(_userNameKey, name);
-  }
-
-  String? getUserName() {
-    return _preferences.getString(_userNameKey);
   }
 
   Future<bool> setUserEmail(String email) async {
@@ -42,47 +32,45 @@ class PreferencesHelper {
     return _preferences.getString(_userEmailKey);
   }
 
+
+  Future<bool> setUserName(String name) async {
+    final String email = getUserEmail() ?? 'guest';
+    return await _preferences.setString('${_userNameKey}_$email', name);
+  }
+
+  String? getUserName() {
+    final String email = getUserEmail() ?? 'guest';
+    return _preferences.getString('${_userNameKey}_$email');
+  }
+
   Future<bool> setUserPhone(String phone) async {
-    return await _preferences.setString(_userPhoneKey, phone);
+    final String email = getUserEmail() ?? 'guest';
+    return await _preferences.setString('${_userPhoneKey}_$email', phone);
   }
 
   String? getUserPhone() {
-    return _preferences.getString(_userPhoneKey);
+    final String email = getUserEmail() ?? 'guest';
+    return _preferences.getString('${_userPhoneKey}_$email');
   }
 
-  // Pickup Location Preferences
   Future<bool> setSelectedPickupLocationId(int locationId) async {
-    return await _preferences.setInt(_selectedPickupLocationIdKey, locationId);
+    final String email = getUserEmail() ?? 'guest';
+    return await _preferences.setInt('${_selectedPickupLocationIdKey}_$email', locationId);
   }
 
   int? getSelectedPickupLocationId() {
-    return _preferences.getInt(_selectedPickupLocationIdKey);
+    final String email = getUserEmail() ?? 'guest';
+    return _preferences.getInt('${_selectedPickupLocationIdKey}_$email');
   }
 
-  // Operational Time Preferences
-  Future<bool> setDefaultPickupTimeStart(String time) async {
-    return await _preferences.setString(_defaultPickupTimeStartKey, time);
+  Future<bool> setUserAddress(String address) async {
+    final String email = getUserEmail() ?? 'guest';
+    return await _preferences.setString('${_userAddressKey}_$email', address);
   }
 
-  String? getDefaultPickupTimeStart() {
-    return _preferences.getString(_defaultPickupTimeStartKey) ?? '08:00';
-  }
-
-  Future<bool> setDefaultPickupTimeEnd(String time) async {
-    return await _preferences.setString(_defaultPickupTimeEndKey, time);
-  }
-
-  String? getDefaultPickupTimeEnd() {
-    return _preferences.getString(_defaultPickupTimeEndKey) ?? '17:00';
-  }
-
-  // Notification Settings
-  Future<bool> setNotificationsEnabled(bool enabled) async {
-    return await _preferences.setBool(_notificationsEnabledKey, enabled);
-  }
-
-  bool isNotificationsEnabled() {
-    return _preferences.getBool(_notificationsEnabledKey) ?? true;
+  String? getUserAddress() {
+    final String email = getUserEmail() ?? 'guest';
+    return _preferences.getString('${_userAddressKey}_$email');
   }
 
   // Last Login
@@ -98,12 +86,14 @@ class PreferencesHelper {
     return null;
   }
 
-  // Clear all preferences (untuk logout)
+  // Clear
   Future<bool> clearAllPreferences() async {
-    return await _preferences.clear();
+    await _preferences.remove(_userIdKey);
+    await _preferences.remove(_userEmailKey);
+    await _preferences.remove(_lastLoginKey);
+    return true;
   }
 
-  // Check if user is logged in
   bool isUserLoggedIn() {
     return getUserId() != null && getUserEmail() != null;
   }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../penyedia/dashboard_screen.dart';
 import '../penyedia/riwayat_screen.dart';
 import '../penyedia/wallet_screen.dart';
-import 'profil_screen.dart';
+import '../penyedia/profil_screen.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});

@@ -1,7 +1,45 @@
 import 'package:flutter/material.dart';
+import 'package:tubes_junkslab/helpers/preferences_helper.dart'; 
 import 'input_waste_screen.dart';
-class DashboardScreen extends StatelessWidget {
+import 'riwayat_screen.dart';
+
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  // 1. Variabel default jika data di SharedPreferences belum diset
+  String _displayName = 'Andi Wijaya'; 
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserGreeting(); // 👈 Fungsi dipanggil saat halaman pertama kali dibuka
+  }
+
+  Future<void> _loadUserGreeting() async {
+    final prefsHelper = PreferencesHelper();
+    
+    // Paksa inisialisasi SharedPreferences jika belum aktif
+    await prefsHelper.init(); 
+    
+    String? savedName = prefsHelper.getUserName();
+    String? activeEmail = prefsHelper.getUserEmail();
+
+    setState(() {
+      if (savedName != null && savedName.isNotEmpty) {
+        _displayName = savedName;
+      } else if (activeEmail != null && activeEmail.isNotEmpty) {
+        // Jika nama kosong, potong email bagian depan sebagai fallback
+        _displayName = activeEmail.split('@').first;
+      } else {
+        _displayName = 'Penyedia';
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,16 +63,16 @@ class DashboardScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            const Column(
+            Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   'Halo, Penyedia',
                   style: TextStyle(fontSize: 11, color: Color(0xFF3F4A3D)),
                 ),
                 Text(
-                  'Andi Wijaya',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF191C1A)),
+                  _displayName, // 🚀 Nilai dinamis mengikuti SharedPreferences Anda
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF191C1A)),
                 ),
               ],
             )
@@ -122,12 +160,16 @@ class DashboardScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: InkWell(
-                    onTap: () {
-                      Navigator.push(
+                    onTap: () async {
+                      // Menunggu respons jika ada pembaruan dari form input
+                      final result = await Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => const InputWasteScreen(),
-                        ),
+                        MaterialPageRoute(builder: (context) => const InputWasteScreen()),
                       );
+                      
+                      if (result == true) {
+                        _loadUserGreeting();
+                      }
                     },
                     child: Container(
                       height: 96,
@@ -153,7 +195,12 @@ class DashboardScreen extends StatelessWidget {
                 const SizedBox(width: 14),
                 Expanded(
                   child: InkWell(
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => const RiwayatScreen()),
+                      );
+                    },
                     child: Container(
                       height: 96,
                       decoration: BoxDecoration(
@@ -210,10 +257,10 @@ class DashboardScreen extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          CircleAvatar(
+                          const CircleAvatar(
                             radius: 24,
-                            backgroundColor: const Color(0xFFECEFEA),
-                            child: const Icon(Icons.recycling, color: Color(0xFF006B23)),
+                            backgroundColor: Color(0xFFECEFEA),
+                            child: Icon(Icons.recycling, color: Color(0xFF006B23)),
                           ),
                           const SizedBox(width: 12),
                           const Column(
@@ -255,10 +302,10 @@ class DashboardScreen extends StatelessWidget {
                   const SizedBox(height: 12),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
+                    child: const LinearProgressIndicator(
                       value: 0.67,
-                      backgroundColor: const Color(0xFFECEFEA),
-                      valueColor: AlwaysStoppedAnimation<Color>(const Color(0xFF006B23)),
+                      backgroundColor: Color(0xFFECEFEA),
+                      valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF006B23)),
                       minHeight: 4,
                     ),
                   )
@@ -284,50 +331,16 @@ class DashboardScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text('Cara sortir plastik PET yang benar', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF1B1C1A))),
-                          CircleAvatar(
+                          const CircleAvatar(
                             radius: 18,
-                            backgroundColor: const Color(0xFF006B23),
-                            child: const Icon(Icons.arrow_forward, color: Colors.white, size: 16),
+                            backgroundColor: Color(0xFF006B23),
+                            child: Icon(Icons.arrow_forward, color: Colors.white, size: 16),
                           )
                         ],
                       ),
                     ),
                   ),
                   const SizedBox(width: 12),
-                  // Expanded(
-                  //   flex: 1,
-                  //   child: Column(
-                  //     children: [
-                  //       Expanded(
-                  //         child: Container(
-                  //           padding: const EdgeInsets.all(12),
-                  //           decoration: BoxDecoration(color: const Color(0xFFFFD9E1), borderRadius: BorderRadius.circular(16)),
-                  //           child: const Row(
-                  //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  //             children: [
-                  //               Text('Event: Penukaran Ganda', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF851C44))),
-                  //               Icon(Icons.stars, color: Color(0xFF851C44)),
-                  //             ],
-                  //           ),
-                  //         ),
-                  //       ),
-                  //       const SizedBox(height: 12),
-                  //       // Expanded(
-                  //       //   child: Container(
-                  //       //     padding: const EdgeInsets.all(12),
-                  //       //     decoration: BoxDecoration(color: const Color(0xFF93F998), borderRadius: BorderRadius.circular(16)),
-                  //       //     child: const Row(
-                  //       //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  //       //       children: [
-                  //       //         Text('Cek Harga Hari Ini', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF002106))),
-                  //       //         Icon(Icons.trending_up, color: Color(0xFF002106)),
-                  //       //       ],
-                  //       //     ),
-                  //       //   ),
-                  //       // ),
-                  //     ],
-                  //   ),
-                  // ),
                 ],
               ),
             )
