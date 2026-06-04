@@ -1,14 +1,16 @@
 class WasteItem {
   final int? id;
-  final String category; // 'Sisa Makanan Matang' atau 'Potongan Sayur Mentah'
+  final String category; 
+  final String userEmail; 
   final double weightKg;
   final String description;
   final String? imagePath;
   final DateTime createdAt;
-  final bool isListed; // Apakah sudah di-listing untuk penjemputan
+  final bool isListed; 
 
   WasteItem({
     this.id,
+    required this.userEmail,
     required this.category,
     required this.weightKg,
     required this.description,
@@ -17,10 +19,10 @@ class WasteItem {
     this.isListed = false,
   });
 
-  // Convert to Map untuk SQLite
   Map<String, dynamic> toMap() {
     return {
       'id': id,
+      'user_email': userEmail,
       'category': category,
       'weight_kg': weightKg,
       'description': description,
@@ -30,16 +32,18 @@ class WasteItem {
     };
   }
 
-  // Convert dari Map SQLite
   factory WasteItem.fromMap(Map<String, dynamic> map) {
     return WasteItem(
       id: map['id'] as int?,
-      category: map['category'] as String,
-      weightKg: map['weight_kg'] as double,
-      description: map['description'] as String,
-      imagePath: map['image_path'] as String?,
-      createdAt: DateTime.parse(map['created_at'] as String),
-      isListed: (map['is_listed'] as int) == 1,
+      userEmail: map['user_email'] ?? 'guest', 
+      category: map['category'] ?? 'Limbah',
+      weightKg: (map['weight_kg'] as num?)?.toDouble() ?? 0.0, 
+      description: map['description'] ?? '',
+      imagePath: map['image_path'],
+      createdAt: map['created_at'] != null 
+          ? DateTime.parse(map['created_at']) 
+          : DateTime.now(),
+      isListed: (map['is_listed'] ?? 0) == 1,
     );
   }
 }

@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:tubes_junkslab/database/database_helper.dart';
+import 'package:tubes_junkslab/helpers/preferences_helper.dart';
 import 'package:tubes_junkslab/models/waste_item.dart';
 
 class InputWasteScreen extends StatefulWidget {
-  // Tambahkan parameter opsional untuk menampung data yang akan diedit
   final WasteItem? wasteItem;
-
   const InputWasteScreen({super.key, this.wasteItem});
-
   @override
   State<InputWasteScreen> createState() => _InputWasteScreenState();
 }
@@ -57,26 +55,28 @@ class _InputWasteScreenState extends State<InputWasteScreen> {
     setState(() => _isLoading = true);
 
     try {
+      final prefsHelper = PreferencesHelper();
+      await prefsHelper.init();
+      String activeEmail = prefsHelper.getUserEmail() ?? 'guest';
+
       if (_isEditMode) {
-        // --- LOGIKA EDIT DATA (UPDATE) ---
-        // Buat objek baru berdasarkan data lama namun dengan inputan yang sudah diubah
+        // LOGIKA EDIT DATA
         final updatedItem = WasteItem(
-          id: widget.wasteItem!.id, // Pastikan id tetap sama agar SQLite tahu baris mana yang diupdate
+          id: widget.wasteItem!.id, 
+          userEmail: widget.wasteItem!.userEmail.isEmpty ? activeEmail : widget.wasteItem!.userEmail,
           category: _selectedCategory,
           weightKg: double.parse(_weightController.text),
           description: _descriptionController.text,
-          createdAt: widget.wasteItem!.createdAt, // Pertahankan tanggal pembuatan awal
+          createdAt: widget.wasteItem!.createdAt, 
           isListed: widget.wasteItem!.isListed,
-          // status: 'Menunggu', // Jika model Anda memiliki field status, pertahankan statusnya
         );
 
-        // Panggil fungsi update pada DatabaseHelper Anda
-        // Pastikan nama fungsi di database_helper Anda sesuai (misal: updateWasteItem)
         await _databaseHelper.updateWasteItem(updatedItem); 
 
       } else {
         // --- LOGIKA DATA BARU (INSERT) ---
         final wasteItem = WasteItem(
+          userEmail: activeEmail, 
           category: _selectedCategory,
           weightKg: double.parse(_weightController.text),
           description: _descriptionController.text,
@@ -95,11 +95,9 @@ class _InputWasteScreenState extends State<InputWasteScreen> {
           ),
         );
         
-        // Jika dalam mode edit, setelah sukses langsung kembali ke halaman riwayat
         if (_isEditMode) {
-          Navigator.pop(context, true); // Kirim return true sebagai indikasi data berubah
+          Navigator.pop(context, true); 
         } else {
-          // Jika input baru, bersihkan form seperti biasa
           _formKey.currentState!.reset();
           _weightController.clear();
           _descriptionController.clear();

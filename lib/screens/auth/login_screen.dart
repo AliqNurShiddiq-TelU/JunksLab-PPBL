@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../database/database_helper.dart'; // Import DatabaseHelper untuk akses database
+import '../../database/database_helper.dart'; 
+import 'package:tubes_junkslab/helpers/preferences_helper.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -9,14 +10,17 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _formKey = GlobalKey<FormState>(); // Tambahan untuk validasi input
+  final _formKey = GlobalKey<FormState>(); 
   bool isLoginTab = true;
-  String selectedRole = 'Penyedia'; // 'Penyedia' atau 'Mitra'
+  String selectedRole = 'Penyedia'; 
   bool obscurePassword = true;
-  bool _isLoading = false; // Logika status loading
+  bool _isLoading = false; 
 
   final TextEditingController _identityController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+
+ 
+  final DatabaseHelper _databaseHelper = DatabaseHelper(); 
 
   @override
   void dispose() {
@@ -24,9 +28,6 @@ class _LoginScreenState extends State<LoginScreen> {
     _passwordController.dispose();
     super.dispose();
   }
-    // LOGIKA UTAMA PROSES AUTENTIKASI (DENGAN PENGECEKAN PASSWORD)
- // Inisialisasi DatabaseHelper di dalam _LoginScreenState
-  final DatabaseHelper _databaseHelper = DatabaseHelper(); 
 
   void _handleAuth() async {
     if (!_formKey.currentState!.validate()) {
@@ -39,9 +40,6 @@ class _LoginScreenState extends State<LoginScreen> {
     String inputPassword = _passwordController.text;
 
     if (isLoginTab) {
-      // ==========================================
-      // --- LOGIKA MASUK (LOGIN) DARI DATABASE ---
-      // ==========================================
       final user = await _databaseHelper.checkUserLogin(
         inputIdentity, 
         inputPassword, 
@@ -51,22 +49,20 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() => _isLoading = false);
 
       if (user != null) {
+        final prefsHelper = PreferencesHelper();
+        await prefsHelper.init();
+        await prefsHelper.setUserEmail(inputIdentity);
         _showSnackbar('Berhasil masuk sebagai $selectedRole!', Colors.green);
-        
-        // Percabangan halaman berdasarkan Peran/Role pengguna
         if (selectedRole == 'Penyedia') {
           Navigator.pushReplacementNamed(context, '/dashboard');
         } else {
-          Navigator.pushReplacementNamed(context, '/dashboard'); // Sesuaikan rute mitra Anda nanti
+          Navigator.pushReplacementNamed(context, '/dashboard'); 
         }
       } else {
         _showSnackbar('Akun tidak ditemukan atau kata sandi salah untuk peran $selectedRole!', Colors.red);
       }
 
     } else {
-      // ==========================================
-      // --- LOGIKA DAFTAR (REGISTER) KE DATABASE --
-      // ==========================================
       final result = await _databaseHelper.registerUser(
         inputIdentity, 
         inputPassword, 
@@ -78,7 +74,6 @@ class _LoginScreenState extends State<LoginScreen> {
       if (result != -1) {
         _showSnackbar('Pendaftaran akun $selectedRole berhasil! Silakan masuk.', Colors.green);
         
-        // Reset form & otomatis pindah ke tab masuk setelah berhasil daftar
         setState(() {
           isLoginTab = true;
         });

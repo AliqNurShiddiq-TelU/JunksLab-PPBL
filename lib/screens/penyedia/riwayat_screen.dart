@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:tubes_junkslab/database/database_helper.dart';
 import 'package:tubes_junkslab/screens/penyedia/input_waste_screen.dart'; 
+import 'package:tubes_junkslab/helpers/preferences_helper.dart';
 import 'package:tubes_junkslab/models/waste_item.dart';
 
 class RiwayatScreen extends StatefulWidget {
@@ -13,6 +14,16 @@ class RiwayatScreen extends StatefulWidget {
 class _RiwayatScreenState extends State<RiwayatScreen> {
   final DatabaseHelper _databaseHelper = DatabaseHelper();
 
+// Fungsi baru untuk mengambil email sebelum memanggil database
+  Future<List<Map<String, dynamic>>> _loadHistoryData() async {
+    final prefsHelper = PreferencesHelper();
+    await prefsHelper.init();
+    String activeEmail = prefsHelper.getUserEmail() ?? 'guest';
+    
+    // Panggil database dan berikan email yang sedang aktif
+    return await _databaseHelper.getWasteHistoryWithStatus(activeEmail);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -21,7 +32,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
         backgroundColor: const Color(0xFFF7FAF5),
       ),
       body: FutureBuilder<List<Map<String, dynamic>>>(
-        future: _databaseHelper.getWasteHistoryWithStatus(), // Memanggil fungsi JOIN
+        future: _loadHistoryData(), // Memanggil fungsi JOIN dengan email aktif
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
